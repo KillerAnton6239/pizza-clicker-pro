@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pizza Clicker Pro</title>
+<style>
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+body {
+    background: #121826;
+    color: white;
+    margin: 0;
+    padding: 10px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+.container {
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 16px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.beta {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f59e0b;
+    background: #0f172a;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: inline-block;
+    letter-spacing: 1px;
+}
+h1 { margin: 4px 0 10px; font-size: 22px; }
+.money {
+    font-size: 36px;
+    font-weight: 800;
+    color: #10b981;
+    margin: 4px 0 8px;
+}
+.stats {
+    background: #0f172a;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+}
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 12px;
+}
+.tab-btn {
+    padding: 9px 2px;
+    background: #334155;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.tab-btn.active { background: #10b981; }
+.page { display: none; min-height: 250px; }
+.page.active { display: block; }
+
+.pizza-btn {
+    background: none;
+    border: none;
+    font-size: 96px;
+    cursor: pointer;
+    margin: 18px 0 8px;
+    line-height: 1;
+    transition: transform 0.07s;
+}
+.pizza-btn:active { transform: scale(0.88); }
+.hint-text { font-size: 12px; color: #94a3b8; margin: 0; }
+
+.shop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.shop-item {
+    background: #0f172a;
+    border: 2px solid #334155;
+    padding: 12px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 74px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.shop-item.new { border-color: #f59e0b; color: #f59e0b; }
+.shop-item.bought { opacity: 0.4; cursor: not-allowed; }
+
+.action-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+.action-btn:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.rest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+    text-align: left;
+}
+.rest-item {
+    background: #0f172a;
+    padding: 9px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.rest-item button {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.msg {
+    margin-top: 14px;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #f59e0b;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* MINIGAME */
+.dash-wrap {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    background: #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #334155;
+}
+#dashCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+}
+.dash-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.94);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+}
+.dash-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f59e0b;
+    margin-bottom: 4px;
+}
+.dash-sub {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+    text-align: center;
+    padding: 0 16px;
+    line-height: 1.4;
+}
+.progress-bar-bg {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    height: 6px;
+    background: #334155;
+    border-radius: 3px;
+    z-index: 15;
+}
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #10b981;
+    border-radius: 3px;
+}
+.timer-text {
+    position: absolute;
+    top: 18px;
+    right: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f59e0b;
+    z-index: 15;
+}
+.minigame-hint {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="beta">BETA</div>
+    <h1>🍕 Pizza Clicker Pro</h1>
+
+    <div class="money" id="moneyDisplay">$0</div>
+
+    <div class="stats">
+        Energy: <span id="energyDisplay">300</span>/300
+        <span id="bonusEnergyDisplay" style="color:#f59e0b;font-weight:700;"></span>
+        &nbsp;|&nbsp;
+        Power: <span id="powerDisplay">1-5$</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="game">GAME</button>
+        <button class="tab-btn" data-tab="shop">SHOP</button>
+        <button class="tab-btn" data-tab="rewards">REWARDS</button>
+        <button class="tab-btn" data-tab="rest">REST.</button>
+        <button class="tab-btn" data-tab="minigame">MINIGAME</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="page-game" class="page active">
+        <button class="pizza-btn" id="pizzaBtn">🍕</button>
+        <p class="hint-text">Click to earn $1 – $5 per click!</p>
+    </div>
+
+    <!-- SHOP -->
+    <div id="page-shop" class="page">
+        <p class="hint-text" style="margin-bottom:10px;">Offers refresh every day at 9:00 (Poland time)</p>
+        <div class="shop-grid" id="shopContainer"></div>
+    </div>
+
+    <!-- REWARDS -->
+    <div id="page-rewards" class="page" style="padding-top:22px;">
+        <p class="hint-text">Daily random reward (once every 24h):</p>
+        <div id="rewardDesc" style="font-size:14px;font-weight:700;color:#f59e0b;margin:16px 0;">Checking...</div>
+        <button class="action-btn" id="claimBtn">Claim</button>
+    </div>
+
+    <!-- RESTAURANT -->
+    <div id="page-rest" class="page">
+        <div id="restNotOwned">
+            <p class="hint-text" style="margin:24px 0 12px;">
+                Buy a restaurant for $1500 to earn passive income!
+            </p>
+            <button class="action-btn" id="buyRestBtn">Buy Restaurant ($1500)</button>
+        </div>
+        <div id="restOwned" style="display:none;">
+            <p style="font-size:12px;color:#10b981;font-weight:700;margin-bottom:10px;">
+                Active offers (max 3):
+            </p>
+            <div class="rest-list" id="restOffers"></div>
+        </div>
+    </div>
+
+    <!-- MINIGAME -->
+    <div id="page-minigame" class="page">
+        <div class="dash-wrap" id="dashWrap">
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="timer-text" id="timerText">15.0s</div>
+            <canvas id="dashCanvas"></canvas>
+
+            <div class="dash-overlay" id="dashMenu">
+                <div class="dash-title">Geometry Pizza</div>
+                <div class="dash-sub">Survive 15 seconds!<br>Jump on blocks, avoid spikes.</div>
+                <button class="action-btn" id="startDashBtn">START</button>
+            </div>
+
+            <div class="dash-overlay" id="dashGameOver" style="display:none;">
+                <div class="dash-title">Game Over!</div>
+                <div class="dash-sub" id="dashFailText">You hit an obstacle</div>
+                <button class="action-btn" id="restartDashBtn">Try Again</button>
+            </div>
+
+            <div class="dash-overlay" id="dashSuccess" style="display:none;">
+                <div class="dash-title">You survived!</div>
+                <div class="dash-sub">+$200<br>+10 Temporary Energy</div>
+                <button class="action-btn" id="claimDashBtn">CLAIM REWARD</button>
+            </div>
+        </div>
+        <p class="minigame-hint">Tap to jump. Land on top of blocks. Hit the side = death.</p>
+    </div>
+
+    <div class="msg" id="msgBox">Welcome back!</div>
+</div>
+
+<script>
+/* ===================== STATE ===================== */
+let money = 0;
+let energy = 300;
+let bonusEnergy = 0;
+let extraPower = 0;
+
+let foodOffers = [
+    { name: "Kebab + Pizza", cost: 0, revealed: false, bought: false },
+    { name: "Burger + Fries", cost: 0, revealed: false, bought: false },
+    { name: "Sushi + Ramen", cost: 0, revealed: false, bought: false },
+    { name: "Taco + Nachos", cost: 0, revealed: false, bought: false },
+    { name: "Steak + Salad", cost: 0, revealed: false, bought: false },
+    { name: "Pasta + Wine", cost: 0, revealed: false, bought: false }
+];
+
+let restaurantOwned = false;
+let restaurantOffers = [];
+let lastRewardTime = 0;
+let todayRewardType = 1;
+let lastShopDay = "";          // YYYY-MM-DD of current shop period (resets at 09:00 Warsaw)
+let powerBoostEnd = 0;         // timestamp when +5 power boost ends
+
+/* ===================== POLISH TIME HELPERS ===================== */
+function getWarsawParts() {
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Warsaw",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        hour12: false
+    });
+    const parts = formatter.formatToParts(new Date());
+    const get = (type) => parts.find(p => p.type === type).value;
+    return {
+        year: parseInt(get("year"), 10),
+        month: parseInt(get("month"), 10),
+        day: parseInt(get("day"), 10),
+        hour: parseInt(get("hour"), 10)
+    };
+}
+
+/** Shop day key: calendar day in Warsaw that started at 09:00.
+ *  If current Warsaw hour < 9 → still previous calendar day. */
+function getShopDayKey() {
+    const w = getWarsawParts();
+    let y = w.year, m = w.month, d = w.day;
+    if (w.hour < 9) {
+        // go back one day
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        dt.setUTCDate(dt.getUTCDate() - 1);
+        y = dt.getUTCFullYear();
+        m = dt.getUTCMonth() + 1;
+        d = dt.getUTCDate();
+    }
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+
+function resetShopOffers() {
+    foodOffers.forEach(item => {
+        item.cost = Math.floor(Math.random() * 201) + 200; // 200–400
+        item.revealed = false;
+        item.bought = false;
+    });
+    lastShopDay = getShopDayKey();
+    setMsg("Shop offers refreshed! (daily at 9:00 PL)");
+}
+
+function checkShopReset() {
+    const currentKey = getShopDayKey();
+    if (lastShopDay !== currentKey) {
+        resetShopOffers();
+        updateUI();
+        saveGame();
+    }
+}
+
+/* ===================== SAVE / LOAD ===================== */
+function saveGame() {
+    localStorage.setItem("pizza_clicker_v12", JSON.stringify({
+        money, energy, bonusEnergy, extraPower,
+        foodOffers, restaurantOwned, restaurantOffers,
+        lastRewardTime, todayRewardType, lastShopDay, powerBoostEnd
+    }));
+}
+
+function loadGame() {
+    const raw = localStorage.getItem("pizza_clicker_v12");
+    if (!raw) {
+        resetShopOffers();
+        todayRewardType = Math.floor(Math.random() * 3) + 1;
+        return;
+    }
+    try {
+        const d = JSON.parse(raw);
+        money = d.money ?? 0;
+        energy = d.energy ?? 300;
+        bonusEnergy = d.bonusEnergy ?? 0;
+        extraPower = d.extraPower ?? 0;
+        if (d.foodOffers) foodOffers = d.foodOffers;
+        restaurantOwned = d.restaurantOwned ?? false;
+        if (d.restaurantOffers) restaurantOffers = d.restaurantOffers;
+        lastRewardTime = d.lastRewardTime ?? 0;
+        todayRewardType = d.todayRewardType ?? 1;
+        lastShopDay = d.lastShopDay ?? "";
+        powerBoostEnd = d.powerBoostEnd ?? 0;
+    } catch (e) {}
+
+    // restore / clean temporary power boost
+    if (powerBoostEnd > Date.now()) {
+        // still active – schedule remaining time
+        schedulePowerBoostExpiry();
+    } else if (powerBoostEnd > 0) {
+        // expired while offline – remove the temporary +5
+        extraPower = Math.max(0, extraPower - 5);
+        powerBoostEnd = 0;
+    }
+
+    checkShopReset();
+}
+
+/* ===================== UI ===================== */
+function setMsg(t) {
+    document.getElementById("msgBox").textContent = t;
+}
+
+function updateUI() {
+    document.getElementById("moneyDisplay").textContent = "$" + money;
+    document.getElementById("energyDisplay").textContent = energy;
+    document.getElementById("bonusEnergyDisplay").textContent =
+        bonusEnergy > 0 ? " +" + bonusEnergy : "";
+
+    // show boost if active
+    let powerText = (1 + extraPower) + "-" + (5 + extraPower) + "$";
+    if (powerBoostEnd > Date.now()) {
+        const mins = Math.ceil((powerBoostEnd - Date.now()) / 60000);
+        powerText += " (+5 boost " + mins + "m)";
+    }
+    document.getElementById("powerDisplay").textContent = powerText;
+
+    document.getElementById("restNotOwned").style.display = restaurantOwned ? "none" : "block";
+    document.getElementById("restOwned").style.display = restaurantOwned ? "block" : "none";
+
+    renderShop();
+    if (restaurantOwned) renderRestaurant();
+}
+
+/* ===================== PIZZA ===================== */
+function clickPizza() {
+    if (bonusEnergy > 0) bonusEnergy--;
+    else if (energy > 0) energy--;
+    else {
+        setMsg("No energy! Check REWARDS.");
+        return;
+    }
+    // temporary boost is already inside extraPower while active
+    const earned = Math.floor(Math.random() * 5) + 1 + extraPower;
+    money += earned;
+    setMsg("Earned $" + earned);
+    updateUI();
+    saveGame();
+}
+
+/* ===================== SHOP ===================== */
+function renderShop() {
+    const cont = document.getElementById("shopContainer");
+    cont.innerHTML = "";
+    foodOffers.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "shop-item " + (item.bought ? "bought" : item.revealed ? "" : "new");
+        if (item.bought) div.textContent = "SOLD";
+        else if (item.revealed) div.innerHTML = item.name + "<br>$" + item.cost;
+        else div.textContent = "NEW";
+        div.addEventListener("click", () => handleShop(idx));
+        cont.appendChild(div);
+    });
+}
+
+function handleShop(idx) {
+    const item = foodOffers[idx];
+    if (item.bought) return;
+    if (!item.revealed) {
+        item.revealed = true;
+        const bonus = Math.floor(Math.random() * 16) + 5;
+        money += bonus;
+        setMsg("Revealed: " + item.name + " (+$" + bonus + ")");
+    } else if (money >= item.cost) {
+        money -= item.cost;
+        item.bought = true;
+        extraPower++;
+        setMsg("Bought " + item.name + "!");
+    } else {
+        setMsg("Not enough money!");
+    }
+    updateUI();
+    saveGame();
+}
+
+/* ===================== REWARDS ===================== */
+function checkReward() {
+    const desc = document.getElementById("rewardDesc");
+    const btn = document.getElementById("claimBtn");
+    const now = Date.now();
+    const day = 86400000;
+
+    if (lastRewardTime === 0 || now - lastRewardTime >= day) {
+        btn.disabled = false;
+        btn.textContent = "Claim";
+        if (lastRewardTime !== 0) todayRewardType = Math.floor(Math.random() * 3) + 1;
+    } else {
+        btn.disabled = true;
+        const hours = Math.ceil((day - (now - lastRewardTime)) / 3600000);
+        btn.textContent = "In ~" + hours + "h";
+    }
+
+    if (todayRewardType === 1) desc.textContent = "+5 click power for 10 minutes";
+    else if (todayRewardType === 2) desc.textContent = "+25 temporary energy";
+    else desc.textContent = "+$50 instant cash";
+}
+
+let powerBoostTimer = null;
+function schedulePowerBoostExpiry() {
+    if (powerBoostTimer) clearTimeout(powerBoostTimer);
+    const remaining = powerBoostEnd - Date.now();
+    if (remaining <= 0) {
+        // already expired
+        if (extraPower >= 5) {
+            // only remove the temporary +5 (shop upgrades stay)
+            // We track temporary boost separately via powerBoostEnd
+        }
+        return;
+    }
+    powerBoostTimer = setTimeout(() => {
+        extraPower = Math.max(0, extraPower - 5);
+        powerBoostEnd = 0;
+        setMsg("Power boost expired.");
+        updateUI();
+        saveGame();
+    }, remaining);
+}
+
+function claimReward() {
+    const now = Date.now();
+    if (lastRewardTime !== 0 && now - lastRewardTime < 86400000) return;
+    lastRewardTime = now;
+
+    if (todayRewardType === 1) {
+        extraPower += 5;
+        powerBoostEnd = now + 600000; // exactly 10 minutes from claim
+        setMsg("Claimed: +5 power for 10 minutes!");
+        schedulePowerBoostExpiry();
+    } else if (todayRewardType === 2) {
+        bonusEnergy += 25;
+        setMsg("Claimed: +25 temporary energy!");
+    } else {
+        money += 50;
+        setMsg("Claimed: +$50!");
+    }
+    checkReward();
+    updateUI();
+    saveGame();
+}
+
+/* ===================== RESTAURANT ===================== */
+function buyRestaurant() {
+    if (money < 1500) {
+        setMsg("Need $1500!");
+        return;
+    }
+    money -= 1500;
+    restaurantOwned = true;
+    restaurantOffers = [];
+    setMsg("Restaurant bought! Waiting for customers...");
+    updateUI();
+    saveGame();
+}
+
+function renderRestaurant() {
+    const cont = document.getElementById("restOffers");
+    cont.innerHTML = "";
+    if (restaurantOffers.length === 0) {
+        cont.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:14px;font-size:12px;">Waiting for customers...</div>';
+        return;
+    }
+    restaurantOffers.forEach((offer, idx) => {
+        const div = document.createElement("div");
+        div.className = "rest-item";
+        div.innerHTML = '<span><b>' + offer.buyer + '</b> buys for <b>$' + offer.price + '</b></span>';
+        const btn = document.createElement("button");
+        btn.textContent = "Sell";
+        btn.addEventListener("click", () => {
+            money += offer.price;
+            setMsg("Sold to " + offer.buyer + " for $" + offer.price + "!");
+            restaurantOffers.splice(idx, 1);
+            updateUI();
+            saveGame();
+        });
+        div.appendChild(btn);
+        cont.appendChild(div);
+    });
+}
+
+function spawnOffer() {
+    if (!restaurantOwned || restaurantOffers.length >= 3) return;
+    const names = ["Anna", "Jake", "Mia", "Tom", "Sara", "Leo", "Emma", "Chris"];
+    restaurantOffers.push({
+        buyer: names[Math.floor(Math.random() * names.length)],
+        price: Math.floor(Math.random() * 80) + 40
+    });
+    renderRestaurant();
+    saveGame();
+}
+
+/* ===================== MINIGAME ===================== */
+const canvas = document.getElementById("dashCanvas");
+const ctx = canvas.getContext("2d");
+
+const DURATION = 15;
+const PW = 32;
+const PH = 32;
+const PX = 52;
+
+let dash = {
+    running: false,
+    timeLeft: DURATION,
+    y: 0,
+    vy: 0,
+    gravity: 0.75,
+    jump: -13.5,
+    ground: 0,
+    obstacles: [],
+    speed: 3.8,
+    animId: null,
+    startTime: 0,
+    standing: false
+};
+
+function resizeCanvas() {
+    const wrap = document.getElementById("dashWrap");
+    canvas.width = wrap.clientWidth;
+    canvas.height = wrap.clientHeight;
+    dash.ground = canvas.height - 44;
+    if (!dash.running) dash.y = dash.ground - PH;
+}
+
+function hideOverlays() {
+    document.getElementById("dashMenu").style.display = "none";
+    document.getElementById("dashGameOver").style.display = "none";
+    document.getElementById("dashSuccess").style.display = "none";
+}
+
+function resetDash() {
+    if (dash.animId) {
+        cancelAnimationFrame(dash.animId);
+        dash.animId = null;
+    }
+    dash.running = false;
+    dash.timeLeft = DURATION;
+    dash.vy = 0;
+    dash.obstacles = [];
+    dash.speed = 3.8;
+    dash.y = dash.ground - PH;
+    dash.standing = false;
+    document.getElementById("progressBar").style.width = "0%";
+    document.getElementById("timerText").textContent = "15.0s";
+}
+
+function startDash() {
+    resizeCanvas();
+    resetDash();
+    dash.running = true;
+    hideOverlays();
+
+    let x = canvas.width + 150;
+    for (let i = 0; i < 3; i++) {
+        addObstacle(x);
+        x += 280 + Math.random() * 100;
+    }
+
+    dash.startTime = performance.now();
+    loop(dash.startTime);
+}
+
+function addObstacle(x) {
+    if (Math.random() < 0.58) {
+        const heights = [24, 36, 48, 60];
+        const h = heights[Math.floor(Math.random() * heights.length)];
+        dash.obstacles.push({
+            type: "block",
+            x: x,
+            w: 40,
+            h: h,
+            top: dash.ground - h
+        });
+    } else {
+        dash.obstacles.push({
+            type: "spike",
+            x: x,
+            w: 28,
+            h: 24,
+            top: dash.ground - 24
+        });
+    }
+}
+
+function jump() {
+    if (!dash.running) return;
+    if (dash.standing || dash.y >= dash.ground - PH - 3) {
+        dash.vy = dash.jump;
+        dash.standing = false;
+    }
+}
+
+function loop(now) {
+    if (!dash.running) return;
+
+    const elapsed = (now - dash.startTime) / 1000;
+    dash.timeLeft = Math.max(0, DURATION - elapsed);
+    document.getElementById("timerText").textContent = dash.timeLeft.toFixed(1) + "s";
+    document.getElementById("progressBar").style.width =
+        ((DURATION - dash.timeLeft) / DURATION * 100) + "%";
+
+    if (dash.timeLeft <= 0) {
+        winDash();
+        return;
+    }
+
+    dash.vy += dash.gravity;
+    dash.y += dash.vy;
+
+    let floor = dash.ground - PH;
+    dash.standing = false;
+
+    const pBottom = dash.y + PH;
+    const pLeft = PX;
+    const pRight = PX + PW;
+
+    for (const o of dash.obstacles) {
+        if (o.type !== "block") continue;
+        const oLeft = o.x;
+        const oRight = o.x + o.w;
+        if (pRight > oLeft + 5 && pLeft < oRight - 5) {
+            if (dash.vy >= 0 && pBottom >= o.top - 3 && pBottom <= o.top + 16) {
+                floor = o.top - PH;
+                dash.standing = true;
+            }
+        }
+    }
+
+    if (dash.y > floor) {
+        dash.y = floor;
+        dash.vy = 0;
+    }
+
+    for (let i = dash.obstacles.length - 1; i >= 0; i--) {
+        dash.obstacles[i].x -= dash.speed;
+        if (dash.obstacles[i].x + dash.obstacles[i].w < -10) {
+            dash.obstacles.splice(i, 1);
+        }
+    }
+
+    let maxRight = 0;
+    for (const o of dash.obstacles) {
+        if (o.x + o.w > maxRight) maxRight = o.x + o.w;
+    }
+    if (maxRight < canvas.width + 40) {
+        const gap = 260 + Math.random() * 110;
+        addObstacle(maxRight + gap);
+    }
+
+    dash.speed = 3.8 + elapsed * 0.08;
+
+    for (const o of dash.obstacles) {
+        const oLeft = o.x;
+        const oRight = o.x + o.w;
+        const oTop = o.top;
+        const oBot = o.top + o.h;
+
+        const hitX = pRight > oLeft + 4 && pLeft < oRight - 4;
+        const hitY = pBottom > oTop + 3 && dash.y < oBot - 3;
+
+        if (!hitX || !hitY) continue;
+
+        if (o.type === "spike") {
+            die("Hit a spike!");
+            return;
+        }
+        if (dash.standing && Math.abs(pBottom - oTop) < 14) continue;
+        die("Crashed into a block!");
+        return;
+    }
+
+    // DRAW
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, dash.ground, canvas.width, canvas.height - dash.ground);
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, dash.ground);
+    ctx.lineTo(canvas.width, dash.ground);
+    ctx.stroke();
+
+    for (const o of dash.obstacles) {
+        if (o.type === "spike") {
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath();
+            ctx.moveTo(o.x, dash.ground);
+            ctx.lineTo(o.x + o.w / 2, o.top);
+            ctx.lineTo(o.x + o.w, dash.ground);
+            ctx.closePath();
+            ctx.fill();
+        } else {
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(o.x, o.top, o.w, o.h);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(o.x, o.top, o.w, 4);
+            ctx.fillStyle = "#b45309";
+            ctx.fillRect(o.x + o.w - 5, o.top, 5, o.h);
+        }
+    }
+
+    ctx.font = "30px serif";
+    ctx.textAlign = "left";
+    ctx.fillText("🍕", PX, dash.y + PH - 3);
+
+    dash.animId = requestAnimationFrame(loop);
+}
+
+function die(reason) {
+    dash.running = false;
+    if (dash.animId) {
+        cancelAnimationFrame(dash.animId);
+        dash.animId = null;
+    }
+    document.getElementById("dashFailText").textContent = reason;
+    document.getElementById("dashGameOver").style.display = "flex";
+}
+
+function winDash() {
+    dash.running = false;
+    if (dash.animId) {
+        cancelAnimationFrame(dash.animId);
+        dash.animId = null;
+    }
+    document.getElementById("dashSuccess").style.display = "flex";
+}
+
+function claimDashReward() {
+    money += 200;
+    bonusEnergy += 10;
+    setMsg("Claimed: +$200 and +10 temporary energy!");
+    updateUI();
+    saveGame();
+
+    hideOverlays();
+    document.getElementById("dashMenu").style.display = "flex";
+    resetDash();
+    switchTab("game");
+}
+
+/* ===================== TABS ===================== */
+function switchTab(name) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page-" + name).classList.add("active");
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add("active");
+
+    if (name !== "minigame") {
+        dash.running = false;
+        if (dash.animId) {
+            cancelAnimationFrame(dash.animId);
+            dash.animId = null;
+        }
+    } else {
+        setTimeout(resizeCanvas, 40);
+    }
+}
+
+/* ===================== INIT ===================== */
+function init() {
+    loadGame();
+    updateUI();
+    checkReward();
+    resizeCanvas();
+
+    document.getElementById("pizzaBtn").addEventListener("click", clickPizza);
+    document.getElementById("claimBtn").addEventListener("click", claimReward);
+    document.getElementById("buyRestBtn").addEventListener("click", buyRestaurant);
+    document.getElementById("startDashBtn").addEventListener("click", startDash);
+    document.getElementById("restartDashBtn").addEventListener("click", startDash);
+    document.getElementById("claimDashBtn").addEventListener("click", claimDashReward);
+
+    document.getElementById("dashWrap").addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".action-btn")) return;
+        jump();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    setInterval(spawnOffer, 16000 + Math.random() * 10000);
+    // check shop reset every minute (in case page stays open past 9:00)
+    setInterval(checkShopReset, 60000);
+    // refresh power display every 30s while boost is active
+    setInterval(() => {
+        if (powerBoostEnd > Date.now()) updateUI();
+    }, 30000);
+
+    window.addEventListener("resize", resizeCanvas);
+
+    setMsg("Welcome! Shop refreshes daily at 9:00 PL 🍕");
+}
+
+init();
+</script>
+</body>
+</html>
